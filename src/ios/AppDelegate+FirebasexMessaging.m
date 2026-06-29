@@ -446,10 +446,9 @@ static NSDictionary *mutableUserInfo;
              NSLog(@"Request reply: %@", requestReply);
              if([requestReply length] == 0)
              {
-                 NSMutableDictionary* userInfo = [[NSMutableDictionary alloc] init];
-                 NSString *errorString = [NSString stringWithFormat:@"Error in logRemoteMessage, customerId: %@, message: %@, auditLogId: %@", customerId, message, auditLogId];
-                 NSError *error = [NSError errorWithDomain:errorString  code:0 userInfo:userInfo];
-                 [[FIRCrashlytics crashlytics] recordError:error];
+                NSMutableDictionary* userInfo = [[NSMutableDictionary alloc] init];
+                NSString *errorString = [NSString stringWithFormat:@"Error in logRemoteMessage, customerId: %@, message: %@, auditLogId: %@", customerId, message, auditLogId];
+                [[FirebasexCorePlugin sharedInstance] _logError:[NSString stringWithFormat:@"didFailToLogRemoteMessageWithError: %@", errorString]];
              }
          }] resume];
  
