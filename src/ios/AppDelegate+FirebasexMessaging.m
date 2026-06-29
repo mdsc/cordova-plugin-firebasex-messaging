@@ -339,6 +339,11 @@ static NSDictionary *mutableUserInfo;
         if (![messageType isEqualToString:@"data"]) {
             [[FirebasexMessagingPlugin instance] sendNotification:mutableInfo];
         }
+            NSString *websiteUrl = [mutableUserInfo objectForKey:@"websiteUrl"];
+            NSString *auditLogId = [mutableUserInfo objectForKey:@"AuditLogId"];
+             NSString *customerId = [mutableUserInfo objectForKey:@"CustomerID"];
+             // Record Acknowledged notification by tap
+              [self logRemoteMessage:customerId:@"Notification Acknowledged by tap iOS":websiteUrl:auditLogId];
     } @catch (NSException *exception) {
         [[FirebasexCorePlugin sharedInstance] handlePluginExceptionWithoutContext:exception];
     }
@@ -390,6 +395,13 @@ static NSDictionary *mutableUserInfo;
 
         [[FirebasexCorePlugin sharedInstance] _logInfo:[NSString stringWithFormat:@"didReceiveNotificationResponse: %@", mutableInfo]];
         [[FirebasexMessagingPlugin instance] sendNotification:mutableInfo];
+
+        NSString *websiteUrl = [mutableUserInfo objectForKey:@"websiteUrl"];
+        NSString *auditLogId = [mutableUserInfo objectForKey:@"AuditLogId"];
+        NSString *customerId = [mutableUserInfo objectForKey:@"CustomerID"];
+        // Record Acknowledged notification by tap
+        [self logRemoteMessage:customerId:@"Notification Acknowledged by tap iOS":websiteUrl:auditLogId];
+
         completionHandler();
     } @catch (NSException *exception) {
         [[FirebasexCorePlugin sharedInstance] handlePluginExceptionWithoutContext:exception];
@@ -415,4 +427,31 @@ static NSDictionary *mutableUserInfo;
             [[aps objectForKey:@"content-available"] isEqualToNumber:[NSNumber numberWithInt:1]]);
 }
 
+// Custom code to log remote message acknowledgement
+- (void)logRemoteMessage:(NSString*)customerId :(NSString*)message :(NSString*)url :(NSString*)auditLogId
+{
+        NSString *post = [NSString stringWithFormat:@"customerId=%@&message=%@&isIos=true&AuditLogId=%@", customerId, message, auditLogId];
+        NSData *postData = [post dataUsingEncoding:NSASCIIStringEncoding allowLossyConversion:YES];
+        NSString *postLength = [NSString stringWithFormat:@"%lu", (unsigned long)[postData length]];
+        NSString *urlForHttp = [NSString stringWithFormat:@"%@",url];
+         NSMutableURLRequest *request = [[NSMutableURLRequest alloc] init];
+         [request setURL:[NSURL URLWithString:urlForHttp]];
+         [request setHTTPMethod:@"POST"];
+         [request setValue:postLength forHTTPHeaderField:@"Content-Length"];
+         [request setHTTPBody:postData];
+         
+         NSURLSession *session = [NSURLSession sessionWithConfiguration:[NSURLSessionConfiguration defaultSessionConfiguration]];
+         [[session dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+             NSString *requestReply = [[NSString alloc] initWithData:data encoding:NSASCIIStringEncoding];
+             NSLog(@"Request reply: %@", requestReply);
+             if([requestReply length] == 0)
+             {
+                 NSMutableDictionary* userInfo = [[NSMutableDictionary alloc] init];
+                 NSString *errorString = [NSString stringWithFormat:@"Error in logRemoteMessage, customerId: %@, message: %@, auditLogId: %@", customerId, message, auditLogId];
+                 NSError *error = [NSError errorWithDomain:errorString  code:0 userInfo:userInfo];
+                 [[FIRCrashlytics crashlytics] recordError:error];
+             }
+         }] resume];
+ 
+}
 @end

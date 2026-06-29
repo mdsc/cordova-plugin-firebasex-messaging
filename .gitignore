@@ -3,3 +3,4 @@ node_modules
 .build
 .swiftpm
 Package.resolved
+/.vs
