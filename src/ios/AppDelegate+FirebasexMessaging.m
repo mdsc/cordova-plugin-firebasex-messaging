@@ -339,11 +339,7 @@ static NSDictionary *mutableUserInfo;
         if (![messageType isEqualToString:@"data"]) {
             [[FirebasexMessagingPlugin instance] sendNotification:mutableInfo];
         }
-            NSString *websiteUrl = [mutableUserInfo objectForKey:@"websiteUrl"];
-            NSString *auditLogId = [mutableUserInfo objectForKey:@"AuditLogId"];
-             NSString *customerId = [mutableUserInfo objectForKey:@"CustomerID"];
-             // Record Acknowledged notification by tap
-              [self logRemoteMessage:customerId:@"Notification Acknowledged by tap iOS":websiteUrl:auditLogId];
+           
     } @catch (NSException *exception) {
         [[FirebasexCorePlugin sharedInstance] handlePluginExceptionWithoutContext:exception];
     }
@@ -396,9 +392,9 @@ static NSDictionary *mutableUserInfo;
         [[FirebasexCorePlugin sharedInstance] _logInfo:[NSString stringWithFormat:@"didReceiveNotificationResponse: %@", mutableInfo]];
         [[FirebasexMessagingPlugin instance] sendNotification:mutableInfo];
 
-        NSString *websiteUrl = [mutableUserInfo objectForKey:@"websiteUrl"];
-        NSString *auditLogId = [mutableUserInfo objectForKey:@"AuditLogId"];
-        NSString *customerId = [mutableUserInfo objectForKey:@"CustomerID"];
+        NSString *websiteUrl = [mutableInfo objectForKey:@"websiteUrl"];
+        NSString *auditLogId = [mutableInfo objectForKey:@"AuditLogId"];
+        NSString *customerId = [mutableInfo objectForKey:@"CustomerID"];
         // Record Acknowledged notification by tap
         [self logRemoteMessage:customerId:@"Notification Acknowledged by tap iOS":websiteUrl:auditLogId];
 
@@ -446,9 +442,9 @@ static NSDictionary *mutableUserInfo;
              NSLog(@"Request reply: %@", requestReply);
              if([requestReply length] == 0)
              {
-                NSMutableDictionary* userInfo = [[NSMutableDictionary alloc] init];
-                NSString *errorString = [NSString stringWithFormat:@"Error in logRemoteMessage, customerId: %@, message: %@, auditLogId: %@", customerId, message, auditLogId];
-                [[FirebasexCorePlugin sharedInstance] _logError:[NSString stringWithFormat:@"didFailToLogRemoteMessageWithError: %@", errorString]];
+                 NSMutableDictionary* userInfo = [[NSMutableDictionary alloc] init];
+                                NSString *errorString = [NSString stringWithFormat:@"Error in logRemoteMessage, customerId: %@, message: %@, auditLogId: %@", customerId, message, auditLogId];
+                                [[FirebasexCorePlugin sharedInstance] _logError:[NSString stringWithFormat:@"didFailToLogRemoteMessageWithError: %@", errorString]];
              }
          }] resume];
  
